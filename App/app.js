@@ -5,6 +5,10 @@ app.use(express.static(__dirname + '/css'));
 
 app.use(express.json());
 
+app.get('/', (req, res) => {
+  res.sendFile(__dirname + "/html/main.html");
+})
+
 app.get('/status', (req, res) => {
   res.json({
     status: 'Running',
