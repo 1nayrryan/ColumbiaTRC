@@ -49,7 +49,31 @@ For Docker Compose, optional Azure and Auth0 values can be supplied through envi
 
 ## Deploying
 
-The root `Dockerfile` builds the same Node/Express app for Azure Container Apps or Render. Configure `DATABASE_URL` to a managed PostgreSQL instance; set Azure Blob and Auth0 variables in the hosting provider's secret/environment settings if those services are being used. Cloud accounts, service resources, and credentials are not included in this repository.
+This project uses Azure Container Apps for its deployment path. The root `Dockerfile` builds the same Node/Express app used locally and exposes port `3000`.
+
+1. Create an Azure resource group and a managed PostgreSQL server/database. Make sure the database allows network connections from the Container Apps environment; use the database provider's secure connection string for `DATABASE_URL`.
+2. From the repository root, sign in with Azure CLI, install/upgrade the Container Apps extension, then build and deploy the app from its Dockerfile:
+
+   ```bash
+   az login
+   az extension add --name containerapp --upgrade
+   az group create --name columbiatrc-rg --location eastus
+   az containerapp up \
+     --name columbiatrc \
+     --resource-group columbiatrc-rg \
+     --location eastus \
+     --source . \
+     --ingress external \
+     --target-port 3000
+   ```
+
+   Replace the example resource group and region as needed. `az containerapp up` builds the image from the root `Dockerfile`; the app's public HTTPS URL is shown in the deployment output or in the Container App's Overview page.
+3. In the Container App's **Secrets** settings, add secret values for `DATABASE_URL`, `AUTH0_SECRET`, `AUTH0_CLIENT_SECRET`, and `AZURE_STORAGE_CONNECTION_STRING` when using those services. In the app's environment-variable settings, reference the sensitive values from secrets and set `PORT=3000`. Do not put secret values in source control or share them in chat.
+4. To enable Auth0, set `AUTH0_BASE_URL` to the deployed HTTPS origin (without a trailing slash), and set `AUTH0_CLIENT_ID` and `AUTH0_ISSUER_BASE_URL` in the app environment. In the Auth0 application, add `<deployed-https-origin>/callback` to **Allowed Callback URLs** and `<deployed-https-origin>` to **Allowed Logout URLs**. Keep the local URLs from the Auth0 section above as well if you still run the app locally.
+5. To enable document uploads, create a private Azure Blob container and set `AZURE_STORAGE_CONTAINER_NAME` to its name. The app creates the configured container if it does not exist, without enabling public access.
+6. Save the settings and restart or create a new revision of the Container App. Open the deployed URL and check the service status cards. Without a configured `DATABASE_URL`, the app uses temporary in-memory demo records; without Azure credentials, uploads report that storage is not configured.
+
+Azure accounts, cloud resources, database provisioning/network access, and credentials are not included in this repository and must be configured by the project owner. Treat all connection strings and Auth0 secrets as secrets; use Container Apps secret references for sensitive environment variables.
 
 ## Health and API endpoints
 
