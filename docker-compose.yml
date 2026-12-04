@@ -1,35 +1,20 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16
     environment:
       POSTGRES_DB: columbiatrc
-      POSTGRES_USER: columbiatrc
-      POSTGRES_PASSWORD: local-demo-password
-    volumes:
-      - columbiatrc-postgres:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U columbiatrc -d columbiatrc"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  app:
-    build: .
+      POSTGRES_USER: trc
+      POSTGRES_PASSWORD: trc
     ports:
-      - "3000:3000"
-    environment:
-      PORT: 3000
-      DATABASE_URL: postgresql://columbiatrc:local-demo-password@postgres:5432/columbiatrc
-      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-}
-      AZURE_STORAGE_CONTAINER_NAME: ${AZURE_STORAGE_CONTAINER_NAME:-trc-documents}
-      AUTH0_SECRET: ${AUTH0_SECRET:-}
-      AUTH0_BASE_URL: ${AUTH0_BASE_URL:-http://localhost:3000}
-      AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:-}
-      AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET:-}
-      AUTH0_ISSUER_BASE_URL: ${AUTH0_ISSUER_BASE_URL:-}
-    depends_on:
-      postgres:
-        condition: service_healthy
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite --blobHost 0.0.0.0 --loose
+    ports:
+      - "10000:10000"
 
 volumes:
-  columbiatrc-postgres:
+  postgres_data:

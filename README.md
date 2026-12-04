@@ -1,87 +1,126 @@
 # ColumbiaTRC
 
-A locally runnable demo archive for records from Truth and Reconciliation Commissions.
+A minimal full-stack demo for browsing global Truth and Reconciliation Commission records. It has public search, filtering, CSV download, and Auth0-protected admin CRUD and PDF upload.
 
-## Technology stack in use
+## Stack and code locations
 
-- **HTML, CSS, and browser JavaScript:** accessible archive UI, responsive styling, search, filters, and CSV export.
-- **Node.js and Express:** web server, JSON API, record operations, and document uploads.
-- **PostgreSQL:** persistent record storage when running with Docker Compose and PostgreSQL.
-- **Azure Blob Storage:** optional private document storage, enabled with Azure credentials.
-- **Auth0:** optional sign-in; when configured, record changes require an authenticated session.
-- **Docker:** packages the app for local use and for deployment to Azure Container Apps or Render.
+| Technology | Use |
+| --- | --- |
+| Next.js + React | Public and admin UI in `frontend/app/page.js` and `frontend/app/admin/page.js` |
+| Node.js + Express | REST API in `backend/src/index.js` |
+| PostgreSQL | Record storage provided by `docker-compose.yml` |
+| Sequelize | Model and database access in `backend/src/models/Record.js` and `backend/src/db.js` |
+| Auth0 | Login/logout in `frontend/app/admin/page.js` and `frontend/app/providers.js` |
+| Auth0 JWT + RBAC | Token verification and `admin` role checks in `backend/src/index.js` |
+| Azure Blob Storage/Azurite | PDF uploads in `backend/src/index.js` |
+| Docker Compose | Local PostgreSQL and Azurite services in `docker-compose.yml` |
 
-The status cards on the app page show which services are active/configured for the current run. Without a database URL, the app clearly runs with temporary in-memory demo records instead of PostgreSQL.
+## Prerequisites
 
-## Run the full local stack
+- Node.js 18 or newer
+- npm
+- Docker Desktop with Docker Compose
+- An Auth0 account
+- Azure Storage/Azurite connection string
 
-Install Docker Desktop, then from the repository root run:
+## Local setup
 
-```bash
-docker compose up --build
-```
-
-Open http://localhost:3000. Docker Compose starts PostgreSQL and the Express app; the database volume keeps changes when the containers restart. To stop the stack, press `Ctrl+C`, then run `docker compose down` if you want to stop/remove the containers. The named database volume is retained.
-
-To erase the local demo database and its records, run `docker compose down --volumes`.
-
-## Run only the app (temporary demo storage)
-
-Requires Node.js 20 or newer:
-
-```bash
-cd App
-npm install
-npm start
-```
-
-Open http://localhost:3000. Records are stored in memory for this mode and reset when the server restarts.
-
-## Configure optional services
-
-Copy `App/.env.example` to `App/.env` when running the app directly, then fill in the credentials for services you want to enable. Do not commit `.env` files.
-
-- **Azure Blob Storage:** set `AZURE_STORAGE_CONNECTION_STRING` and, optionally, `AZURE_STORAGE_CONTAINER_NAME`. Then use the document upload control in the Admin tab. Uploads accept PDFs, text files, PNGs, and JPEGs up to 10 MB.
-- **Auth0:** create an Auth0 application and set `AUTH0_SECRET`, `AUTH0_BASE_URL`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, and `AUTH0_ISSUER_BASE_URL`. Add `http://localhost:3000/callback` to the Auth0 Allowed Callback URLs and `http://localhost:3000` to Allowed Logout URLs. The app enables sign-in and requires it for record changes when all values are set.
-- **PostgreSQL outside Docker Compose:** set `DATABASE_URL` to a reachable PostgreSQL connection string. The app creates its demo table and adds the sample records only when the table is empty.
-
-For Docker Compose, optional Azure and Auth0 values can be supplied through environment variables in the repository-root `.env` file. Never add real cloud credentials to source control.
-
-## Deploying
-
-This project uses Azure Container Apps for its deployment path. The root `Dockerfile` builds the same Node/Express app used locally and exposes port `3000`.
-
-1. Create an Azure resource group and a managed PostgreSQL server/database. Make sure the database allows network connections from the Container Apps environment; use the database provider's secure connection string for `DATABASE_URL`.
-2. From the repository root, sign in with Azure CLI, install/upgrade the Container Apps extension, then build and deploy the app from its Dockerfile:
+1. Install dependencies:
 
    ```bash
-   az login
-   az extension add --name containerapp --upgrade
-   az group create --name columbiatrc-rg --location eastus
-   az containerapp up \
-     --name columbiatrc \
-     --resource-group columbiatrc-rg \
-     --location eastus \
-     --source . \
-     --ingress external \
-     --target-port 3000
+   npm run install:all
    ```
 
-   Replace the example resource group and region as needed. `az containerapp up` builds the image from the root `Dockerfile`; the app's public HTTPS URL is shown in the deployment output or in the Container App's Overview page.
-3. In the Container App's **Secrets** settings, add secret values for `DATABASE_URL`, `AUTH0_SECRET`, `AUTH0_CLIENT_SECRET`, and `AZURE_STORAGE_CONNECTION_STRING` when using those services. In the app's environment-variable settings, reference the sensitive values from secrets and set `PORT=3000`. Do not put secret values in source control or share them in chat.
-4. To enable Auth0, set `AUTH0_BASE_URL` to the deployed HTTPS origin (without a trailing slash), and set `AUTH0_CLIENT_ID` and `AUTH0_ISSUER_BASE_URL` in the app environment. In the Auth0 application, add `<deployed-https-origin>/callback` to **Allowed Callback URLs** and `<deployed-https-origin>` to **Allowed Logout URLs**. Keep the local URLs from the Auth0 section above as well if you still run the app locally.
-5. To enable document uploads, create a private Azure Blob container and set `AZURE_STORAGE_CONTAINER_NAME` to its name. The app creates the configured container if it does not exist, without enabling public access.
-6. Save the settings and restart or create a new revision of the Container App. Open the deployed URL and check the service status cards. Without a configured `DATABASE_URL`, the app uses temporary in-memory demo records; without Azure credentials, uploads report that storage is not configured.
+2. Copy the environment templates:
 
-Azure accounts, cloud resources, database provisioning/network access, and credentials are not included in this repository and must be configured by the project owner. Treat all connection strings and Auth0 secrets as secrets; use Container Apps secret references for sensitive environment variables.
+   ```bash
+   cp backend/.env.example backend/.env
+   cp frontend/.env.example frontend/.env.local
+   ```
 
-## Health and API endpoints
+3. Start PostgreSQL and Azurite:
 
-- `GET /status` — server status and active database mode
-- `GET /api/technology-status` — PostgreSQL, Azure Blob, and Auth0 configuration status
-- `GET /api/records` — list archive records
-- `POST /api/records` — add a record
-- `DELETE /api/records/:id` — delete a record
-- `POST /api/documents` — upload a document to Azure Blob Storage
+   ```bash
+   docker compose up -d
+   ```
 
-Run the app's syntax check with `cd App && npm test`.
+4. Start the backend:
+
+   ```bash
+   npm run dev:backend
+   ```
+
+   The API starts at `http://localhost:4000`. PostgreSQL is created automatically, and three example records are seeded on the first start.
+
+5. Start the frontend in a second terminal:
+
+   ```bash
+   npm run dev:frontend
+   ```
+
+   Open `http://localhost:3000`.
+
+The public page works without an Auth0 login. Admin functionality requires configured Auth0 values.
+
+## Auth0 setup
+
+1. Create a **Regular Web Application** in Auth0.
+2. Set Allowed Callback URLs:
+   - `http://localhost:3000`
+   - `http://localhost:3000/admin`
+3. Set Allowed Logout URLs to `http://localhost:3000`.
+4. Set Allowed Web Origins to `http://localhost:3000`.
+5. Create an API in Auth0 and use a stable identifier, for example `https://columbiatrc-api`.
+6. In the application settings, set `NEXT_PUBLIC_AUTH0_DOMAIN`, `NEXT_PUBLIC_AUTH0_CLIENT_ID`, and `NEXT_PUBLIC_AUTH0_AUDIENCE` in `frontend/.env.local`.
+7. In `backend/.env`, set `AUTH0_DOMAIN` and `AUTH0_AUDIENCE`.
+8. Create an Auth0 role named `admin`.
+9. Create and test two users:
+   - one assigned the `admin` role
+   - one normal user with no role
+
+Add a post-login Auth0 Action to place roles in the access token:
+
+```javascript
+exports.onExecutePostLogin = async (event, api) => {
+  const roles = event.authorization?.roles || [];
+  const claim = "https://columbiatrc.example.com/roles";
+  api.accessToken.setCustomClaim(claim, roles);
+  api.idToken.setCustomClaim(claim, roles);
+};
+```
+
+Add the Action to the Login flow. Set `AUTH0_ROLE_CLAIM` in `backend/.env` and `NEXT_PUBLIC_AUTH0_ROLE_CLAIM` in `frontend/.env.local` to the same claim namespace. The backend also accepts a standard `roles` claim as a fallback.
+
+## Azure Blob Storage setup
+
+The local Azurite emulator is started by Docker Compose. `UseDevelopmentStorage=true` is already suitable for local Azurite. Set these values in `backend/.env`:
+
+```text
+AZURE_STORAGE_CONNECTION_STRING=UseDevelopmentStorage=true
+AZURE_STORAGE_CONTAINER=trc-records
+```
+
+Azurite is available at `http://127.0.0.1:10000`. If storage is unconfigured or the connection fails, PDF upload returns `Azure Blob Storage is not configured` or a server error and the UI displays the response.
+
+For Azure cloud storage, replace the connection string with an Azure Storage account connection string. The container is created automatically if it does not exist.
+
+## Optional deployment
+
+- Deploy the Next.js frontend to Vercel and set `NEXT_PUBLIC_*` variables there.
+- Deploy the Express API to Azure App Service or another Node hosting service.
+- Use Azure Database for PostgreSQL and set `DATABASE_URL` to its PostgreSQL connection URL.
+- Update Auth0 callback, logout, web origin, and API values for deployed URLs.
+- Use a real Azure Storage connection string and container in deployed environments.
+
+## Demo checklist
+
+1. Docker: run `docker compose up -d`; confirm PostgreSQL and Azurite are running.
+2. Express/PostgreSQL/Sequelize: open `http://localhost:4000/health`, then confirm the three seeded records appear on the public page.
+3. Next.js/React: open `http://localhost:3000` and browse the records.
+4. Search/filter: search for a keyword and filter by country or severity.
+5. CSV: use **Download CSV** and open the downloaded file.
+6. Auth0: log in as the normal test user and confirm email and `public` role.
+7. RBAC: as the normal test user, confirm **Access denied** for admin actions. A direct admin API call must return `403`.
+8. Admin login: log in as the admin test user and confirm email and `admin` role.
+9. WRITE: add, edit, and delete records; confirm the list refreshes after every action.
+10. Azure Blob: as admin, upload a PDF and confirm the PDF link appears. Test with storage unconfigured to confirm the clear error.
