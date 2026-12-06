@@ -109,7 +109,7 @@ export default function AdminPage() {
     <main>
       <nav>
         <h1>Admin</h1>
-        <Link href="/">Public records</Link>
+        <Link href="/records">Public records</Link>
       </nav>
 
       {!isAuthenticated ? (

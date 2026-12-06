@@ -1,16 +1,14 @@
 import "./globals.css";
-import AuthProvider from "./providers";
 
 export const metadata = {
-  title: "ColumbiaTRC Records",
+  title: "TRC Archive | Global Records",
+  description: "Explore historical records from truth and reconciliation commissions around the world.",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>
-        <AuthProvider>{children}</AuthProvider>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
