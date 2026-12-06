@@ -136,6 +136,10 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'html', 'main.html'));
 });
 
+app.get('/prototype', (req, res) => {
+  res.sendFile(path.join(__dirname, 'html', 'prototype.html'));
+});
+
 app.get('/status', (req, res) => {
   res.json({
     status: 'Running',

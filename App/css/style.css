@@ -47,6 +47,7 @@ body {
     cursor: pointer;
 }
 .nav-button { padding: 10px 14px; font-size: 16px; }
+.nav-link { text-decoration: none; }
 .nav-button:hover, .nav-button:focus { text-decoration: underline; }
 .auth-controls { display: flex; align-items: center; gap: 12px; font-size: 13px; }
 .auth-link { color: white; font-weight: 700; }

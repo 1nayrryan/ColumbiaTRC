@@ -23,6 +23,8 @@ docker compose up --build
 
 Open http://localhost:3000. Docker Compose starts PostgreSQL and the Express app; the database volume keeps changes when the containers restart. To stop the stack, press `Ctrl+C`, then run `docker compose down` if you want to stop/remove the containers. The named database volume is retained.
 
+Open http://localhost:3000/prototype to view the static homepage design preview. Its controls and sample data are illustrative and are not connected to the archive.
+
 To erase the local demo database and its records, run `docker compose down --volumes`.
 
 ## Run only the app (temporary demo storage)
@@ -36,6 +38,8 @@ npm start
 ```
 
 Open http://localhost:3000. Records are stored in memory for this mode and reset when the server restarts.
+
+Open http://localhost:3000/prototype to view the static homepage design preview.
 
 ## Configure optional services
 
