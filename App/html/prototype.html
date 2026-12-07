@@ -202,62 +202,17 @@
                     <div class="results-header">
                         <div>
                             <p class="eyebrow">From the collection</p>
-                            <h2 id="results-heading">Featured records <span>12,487</span></h2>
+                            <h2 id="results-heading">Featured records <span id="record-count">Loading...</span></h2>
                         </div>
-                        <label class="sort-control">Sort by
-                            <select disabled aria-label="Sort featured records">
-                                <option>Relevance</option>
-                            </select>
-                        </label>
+                        <div class="preview-record-controls">
+                            <span id="record-access-status" class="record-access-status">Checking access...</span>
+                            <a id="record-login" class="record-login" href="/login" hidden>Sign in</a>
+                            <button id="add-record" class="button button-primary add-record-button" type="button" hidden>Add record</button>
+                        </div>
                     </div>
-
-                    <article class="record-row">
-                        <div class="record-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z" /><path d="M14 3.75v4h4M9 12h6m-6 3h6" /></svg>
-                        </div>
-                        <div class="record-copy">
-                            <div class="record-title-line"><h3>Rwanda — Commission report collection</h3><span class="tag tag-high">High</span></div>
-                            <p>Selected reports and archival material from the national commission collection.</p>
-                            <div class="record-meta"><span>Rwanda</span><span>1999</span><span>12,432 pages</span></div>
-                        </div>
-                        <span class="row-arrow" aria-hidden="true">›</span>
-                    </article>
-
-                    <article class="record-row">
-                        <div class="record-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z" /><path d="M14 3.75v4h4M9 12h6m-6 3h6" /></svg>
-                        </div>
-                        <div class="record-copy">
-                            <div class="record-title-line"><h3>South Africa — Truth Commission archive</h3><span class="tag tag-medium">Medium</span></div>
-                            <p>Reports, findings, and public records from the commission's work.</p>
-                            <div class="record-meta"><span>South Africa</span><span>1998</span><span>8,921 pages</span></div>
-                        </div>
-                        <span class="row-arrow" aria-hidden="true">›</span>
-                    </article>
-
-                    <article class="record-row">
-                        <div class="record-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z" /><path d="M14 3.75v4h4M9 12h6m-6 3h6" /></svg>
-                        </div>
-                        <div class="record-copy">
-                            <div class="record-title-line"><h3>Guatemala — Historical clarification records</h3><span class="tag tag-high">High</span></div>
-                            <p>Commission publications and supporting documents in the public archive.</p>
-                            <div class="record-meta"><span>Guatemala</span><span>1999</span><span>15,204 pages</span></div>
-                        </div>
-                        <span class="row-arrow" aria-hidden="true">›</span>
-                    </article>
-
-                    <article class="record-row">
-                        <div class="record-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z" /><path d="M14 3.75v4h4M9 12h6m-6 3h6" /></svg>
-                        </div>
-                        <div class="record-copy">
-                            <div class="record-title-line"><h3>Argentina — National commission report</h3><span class="tag tag-medium">Medium</span></div>
-                            <p>Historical documentation and recommendations published by the commission.</p>
-                            <div class="record-meta"><span>Argentina</span><span>1984</span><span>9,876 pages</span></div>
-                        </div>
-                        <span class="row-arrow" aria-hidden="true">›</span>
-                    </article>
+                    <div id="featured-records" class="featured-records" aria-live="polite">
+                        <p class="records-message">Loading archive records...</p>
+                    </div>
                 </section>
             </div>
 
@@ -340,8 +295,182 @@
 
         <footer class="preview-footer">
             <span>TRC Archive interface preview</span>
-            <span>Controls and figures are illustrative and are not connected to the archive.</span>
+            <span>Featured records connect to the archive; search controls, map, and country analytics remain illustrative.</span>
         </footer>
     </div>
+    <dialog id="record-dialog" class="record-dialog" aria-labelledby="record-dialog-title">
+        <form id="record-form" class="record-form">
+            <h2 id="record-dialog-title">Add archive record</h2>
+            <label>Title<input name="title" required maxlength="200"></label>
+            <label>Country<input name="country" required maxlength="120"></label>
+            <label>Record type
+                <select name="category" required>
+                    <option value="Testimony">Testimony</option>
+                    <option value="Report">Report</option>
+                    <option value="Policy">Policy</option>
+                    <option value="Reparations">Reparations</option>
+                </select>
+            </label>
+            <label>Year<input name="year" type="number" min="1900" max="2100" required></label>
+            <div class="record-form-actions">
+                <button id="cancel-record" class="button button-secondary" type="button">Cancel</button>
+                <button id="save-record" class="button button-primary" type="submit">Add record</button>
+            </div>
+        </form>
+    </dialog>
+    <div id="record-toast" class="record-toast" role="status" aria-live="polite"></div>
+    <script>
+        const recordsContainer = document.getElementById('featured-records');
+        const recordDialog = document.getElementById('record-dialog');
+        const recordForm = document.getElementById('record-form');
+        let records = [];
+        let editingId = null;
+        let canManageRecords = false;
+        let toastTimer;
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+            })[character]);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('record-toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        async function responseError(response) {
+            const result = await response.json().catch(() => null);
+            return result?.error || `Request failed (${response.status}).`;
+        }
+
+        function renderRecords() {
+            document.getElementById('record-count').textContent = records.length;
+            if (!records.length) {
+                recordsContainer.innerHTML = '<p class="records-message">No archive records yet. Add one to get started.</p>';
+                return;
+            }
+
+            recordsContainer.innerHTML = records.map(record => `
+                <article class="record-row">
+                    <div class="record-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z" /><path d="M14 3.75v4h4M9 12h6m-6 3h6" /></svg>
+                    </div>
+                    <div class="record-copy">
+                        <div class="record-title-line"><h3>${escapeHtml(record.title)}</h3><span class="tag">${escapeHtml(record.category)}</span></div>
+                        <p>${escapeHtml(record.category)} archive record</p>
+                        <div class="record-meta"><span>${escapeHtml(record.country)}</span><span>${escapeHtml(record.year)}</span></div>
+                    </div>
+                    ${canManageRecords ? `<div class="record-actions">
+                        <button class="record-action" type="button" data-edit="${Number(record.id)}" aria-label="Edit ${escapeHtml(record.title)}">Edit</button>
+                        <button class="record-action danger" type="button" data-delete="${Number(record.id)}" aria-label="Delete ${escapeHtml(record.title)}">Delete</button>
+                    </div>` : '<span class="row-arrow" aria-hidden="true">›</span>'}
+                </article>
+            `).join('');
+        }
+
+        async function loadRecords() {
+            const response = await fetch('/api/records');
+            if (!response.ok) throw new Error(await responseError(response));
+            records = await response.json();
+            renderRecords();
+        }
+
+        async function loadAuthStatus() {
+            const response = await fetch('/api/auth/status');
+            if (!response.ok) throw new Error(await responseError(response));
+            const status = await response.json();
+            canManageRecords = !status.configured || status.signedIn;
+            document.getElementById('record-access-status').textContent = status.configured
+                ? status.signedIn ? `Signed in${status.name ? `: ${status.name}` : ''}` : 'Sign in to manage records'
+                : 'Demo access';
+            document.getElementById('record-login').hidden = !status.configured || status.signedIn;
+            document.getElementById('add-record').hidden = !canManageRecords;
+            renderRecords();
+        }
+
+        function openRecordDialog(record = null) {
+            editingId = record ? Number(record.id) : null;
+            recordForm.reset();
+            document.getElementById('record-dialog-title').textContent = editingId ? 'Edit archive record' : 'Add archive record';
+            document.getElementById('save-record').textContent = editingId ? 'Save changes' : 'Add record';
+            if (record) {
+                recordForm.elements.title.value = record.title;
+                recordForm.elements.country.value = record.country;
+                recordForm.elements.category.value = record.category;
+                recordForm.elements.year.value = record.year;
+            }
+            recordDialog.showModal();
+            recordForm.elements.title.focus();
+        }
+
+        document.getElementById('add-record').addEventListener('click', () => openRecordDialog());
+        document.getElementById('cancel-record').addEventListener('click', () => recordDialog.close());
+
+        recordForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const record = {
+                title: recordForm.elements.title.value.trim(),
+                country: recordForm.elements.country.value.trim(),
+                category: recordForm.elements.category.value,
+                year: Number(recordForm.elements.year.value)
+            };
+            const saveButton = document.getElementById('save-record');
+            saveButton.disabled = true;
+            const recordId = editingId;
+            try {
+                const response = await fetch(recordId ? `/api/records/${recordId}` : '/api/records', {
+                    method: recordId ? 'PUT' : 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(record)
+                });
+                if (!response.ok) throw new Error(await responseError(response));
+                const savedRecord = await response.json();
+                records = recordId
+                    ? records.map(item => Number(item.id) === recordId ? savedRecord : item)
+                    : [...records, savedRecord];
+                editingId = null;
+                renderRecords();
+                recordDialog.close();
+                showToast(recordId ? 'Archive record updated.' : 'Archive record added.');
+            } catch (error) {
+                showToast(error.message || 'Could not save the archive record.');
+            } finally {
+                saveButton.disabled = false;
+            }
+        });
+
+        recordsContainer.addEventListener('click', async event => {
+            const editButton = event.target.closest('[data-edit]');
+            if (editButton) {
+                const record = records.find(item => Number(item.id) === Number(editButton.dataset.edit));
+                if (record) openRecordDialog(record);
+                return;
+            }
+
+            const deleteButton = event.target.closest('[data-delete]');
+            if (!deleteButton) return;
+            const id = Number(deleteButton.dataset.delete);
+            if (!window.confirm('Delete this archive record?')) return;
+            try {
+                const response = await fetch(`/api/records/${id}`, {method: 'DELETE'});
+                if (!response.ok) throw new Error(await responseError(response));
+                records = records.filter(record => Number(record.id) !== id);
+                renderRecords();
+                showToast('Archive record deleted.');
+            } catch (error) {
+                showToast(error.message || 'Could not delete the archive record.');
+            }
+        });
+
+        Promise.all([loadAuthStatus(), loadRecords()]).catch(error => {
+            document.getElementById('record-count').textContent = '—';
+            recordsContainer.innerHTML = '<p class="records-message">Archive records could not be loaded. Please try again later.</p>';
+            showToast(error.message || 'Could not load the archive preview.');
+        });
+    </script>
 </body>
 </html>

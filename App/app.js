@@ -26,7 +26,10 @@ const seedRecords = [
   { title: 'Peruvian Oral Testimony Collection', country: 'Peru', category: 'Testimony', year: 2003 },
   { title: 'Liberia Reparations Policy', country: 'Liberia', category: 'Reparations', year: 2009 },
   { title: 'Canadian Residential Schools Findings', country: 'Canada', category: 'Report', year: 2015 },
-  { title: 'Chile National Truth Policy', country: 'Chile', category: 'Policy', year: 1991 }
+  { title: 'Chile National Truth Policy', country: 'Chile', category: 'Policy', year: 1991 },
+  { title: 'Demo: Community testimony archive', country: 'Nepal', category: 'Testimony', year: 2008 },
+  { title: 'Demo: Public findings collection', country: 'Timor-Leste', category: 'Report', year: 2005 },
+  { title: 'Demo: Reparations policy review', country: 'Bosnia and Herzegovina', category: 'Reparations', year: 2012 }
 ];
 
 const pool = databaseUrl ? new Pool({ connectionString: databaseUrl }) : null;
@@ -107,6 +110,24 @@ async function addRecord(record) {
     [record.title, record.country, record.category, record.year]
   );
   return rows[0];
+}
+
+async function updateRecord(id, record) {
+  if (!pool) {
+    const index = memoryRecords.findIndex(item => item.id === id);
+    if (index === -1) return null;
+    memoryRecords[index] = { ...memoryRecords[index], ...record };
+    return memoryRecords[index];
+  }
+
+  const { rows } = await pool.query(
+    `UPDATE trc_records
+     SET title = $1, country = $2, category = $3, year = $4
+     WHERE id = $5
+     RETURNING id, title, country, category, year`,
+    [record.title, record.country, record.category, record.year, id]
+  );
+  return rows[0] || null;
 }
 
 async function removeRecord(id) {
@@ -190,6 +211,29 @@ app.post('/api/records', requireAuthentication, async (req, res, next) => {
       year: Number(req.body.year)
     });
     res.status(201).json(record);
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.put('/api/records/:id', requireAuthentication, async (req, res, next) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(400).json({ error: 'Record ID must be a positive number.' });
+  }
+  if (!isValidRecord(req.body)) {
+    return res.status(400).json({ error: 'Enter a title, country, valid category, and year from 1900 to 2100.' });
+  }
+
+  try {
+    const record = await updateRecord(id, {
+      title: req.body.title.trim(),
+      country: req.body.country.trim(),
+      category: req.body.category,
+      year: Number(req.body.year)
+    });
+    if (!record) return res.status(404).json({ error: 'Record not found.' });
+    res.json(record);
   } catch (error) {
     next(error);
   }

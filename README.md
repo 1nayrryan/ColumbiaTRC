@@ -23,7 +23,7 @@ docker compose up --build
 
 Open http://localhost:3000. Docker Compose starts PostgreSQL and the Express app; the database volume keeps changes when the containers restart. To stop the stack, press `Ctrl+C`, then run `docker compose down` if you want to stop/remove the containers. The named database volume is retained.
 
-Open http://localhost:3000/prototype to view the static homepage design preview. Its controls and sample data are illustrative and are not connected to the archive.
+Open http://localhost:3000/prototype to view the homepage design preview. Featured records load from the archive and can be added, edited, or deleted there. When Auth0 is configured, sign in before making changes; without Auth0, the local demo permits record changes. Search controls, the map, and country analytics remain illustrative.
 
 To erase the local demo database and its records, run `docker compose down --volumes`.
 
@@ -39,7 +39,7 @@ npm start
 
 Open http://localhost:3000. Records are stored in memory for this mode and reset when the server restarts.
 
-Open http://localhost:3000/prototype to view the static homepage design preview.
+Open http://localhost:3000/prototype to view the homepage design preview and manage the same sample records as the main app.
 
 ## Configure optional services
 
@@ -85,6 +85,7 @@ Azure accounts, cloud resources, database provisioning/network access, and crede
 - `GET /api/technology-status` — PostgreSQL, Azure Blob, and Auth0 configuration status
 - `GET /api/records` — list archive records
 - `POST /api/records` — add a record
+- `PUT /api/records/:id` — update a record
 - `DELETE /api/records/:id` — delete a record
 - `POST /api/documents` — upload a document to Azure Blob Storage
 
