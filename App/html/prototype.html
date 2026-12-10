@@ -98,54 +98,28 @@
                             <h1 id="overview-heading">Global overview</h1>
                             <p class="section-description">A starting point for records from around the world.</p>
                         </div>
-                        <span class="preview-tag"><span></span> Illustrative data</span>
+                        <span class="preview-tag"><span></span> Archive records</span>
                     </div>
 
-                    <div class="map-visual" role="img" aria-label="Illustrative world map with example archive regions highlighted">
-                        <svg class="world-map" viewBox="0 0 800 360" aria-hidden="true">
-                            <defs>
-                                <linearGradient id="land" x1="0" x2="1" y1="0" y2="1">
-                                    <stop offset="0" stop-color="#278eaa" />
-                                    <stop offset="1" stop-color="#17647c" />
-                                </linearGradient>
-                                <pattern id="map-grid" width="56" height="46" patternUnits="userSpaceOnUse">
-                                    <path d="M56 0H0v46" fill="none" stroke="#7195a0" stroke-opacity=".16" stroke-width="1" />
-                                </pattern>
-                            </defs>
-                            <rect width="800" height="360" fill="url(#map-grid)" />
-                            <g fill="url(#land)" stroke="#77b8c5" stroke-opacity=".56" stroke-width="1.25" stroke-linejoin="round">
-                                <path d="m91 87 28-18 37-8 30 9 20-2 17 12 22 5 16 16-10 15-24 5-10 19-25 7-14 19-16 7-9 23-19-3-7-21-19-12-5-21-17-12-11-25Z" />
-                                <path d="m250 54 21-9 20 9 5 17-16 10-19-6-11-11Z" fill="#287c92" />
-                                <path d="m245 190 22 8 11 19-4 18 12 17-8 22-13 12-6 29-12 23-11-14-2-26-12-20-2-26-13-19 6-18 18-12Z" />
-                                <path d="m357 99 19-10 20 3 8 12-16 9-21-2Z" />
-                                <path d="m391 103 20-17 26 1 18 9 24-7 24 8 20-3 14 12 35-2 25 12 27-1 24 15-7 14-29 4-15 12-24-3-12 15-21-2-12 16-21-5-15 9-20-10-19 4-8-17-18-8-9-18-20-5-13-16-19-2Z" />
-                                <path d="m398 158 24-9 19 9 12 17-8 20-5 25-16 20-8 26-14 21-13-8-5-28-12-20 1-25-10-19 9-23Z" />
-                                <path d="m478 163 16 6 10 14-5 14-15-2-9-14Z" />
-                                <path d="m520 174 19 3 12 13 17 6 9 17-12 12-18-6-14-14-16-7Z" />
-                                <path d="m614 245 22-12 26 5 16 15-7 17-24 11-27-7-13-13Z" />
-                                <path d="m679 210 8-7 7 9-7 8Z" fill="#287c92" />
-                            </g>
-                            <g fill="none" stroke="#b6dce0" stroke-opacity=".48" stroke-width="1">
-                                <path d="m109 113 40 6 25-13 31 8m-88 30 42-11 25 13 31-4m-44 37 33-14 21 9m26 20 23 10m-39 16 26 3m-24 23 32-4m-10 31 18-10m112-180 20 14-9 18 22 10 4 22m-44-44 13 28-2 29m55-87-6 24 27 17 19-3m-53 34 31-4 20 16 32-2m-87 13 20 5 13 22m31-56 20 15 2 24m29-72 7 20 27 7m-23 23 25-3 16 11m-235 4 22 12-1 22-14 11m-4-46 6 31-16 27m33-43 20 3 13 16m54-25 17 20m34 9 16 11 17-6m-2 12 8 21" />
-                            </g>
-                            <g fill="#b9f1e7" stroke="#0c2530" stroke-width="4">
-                                <circle cx="428" cy="185" r="5" />
-                                <circle cx="194" cy="141" r="5" />
-                                <circle cx="263" cy="225" r="5" />
-                                <circle cx="416" cy="208" r="5" />
-                            </g>
+                    <div class="map-visual" role="group" aria-label="Interactive archive map">
+                        <svg id="world-map" class="world-map" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="map-title map-description">
+                            <title id="map-title">Archive records by country</title>
+                            <desc id="map-description">Select a country to filter the archive and view its summary.</desc>
+                            <g id="map-countries"></g>
                         </svg>
-                        <div class="map-legend" aria-label="Illustrative record volume legend">
-                            <strong>Records by region</strong>
-                            <span><i class="legend-swatch swatch-one"></i>1 – 50</span>
-                            <span><i class="legend-swatch swatch-two"></i>51 – 200</span>
-                            <span><i class="legend-swatch swatch-three"></i>201 – 500</span>
-                            <span><i class="legend-swatch swatch-four"></i>501+</span>
-                            <span><i class="legend-swatch swatch-none"></i>No sample data</span>
+                        <div class="map-legend" aria-label="Map record-count scale">
+                            <strong id="map-record-count">0 matching records</strong>
+                            <span class="legend-scale" aria-hidden="true"></span>
+                            <div class="legend-values"><span>0</span><span id="map-maximum">0</span></div>
+                            <small>Records per country</small>
                         </div>
-                        <div class="map-controls" aria-hidden="true"><span>＋</span><span>−</span><span>◎</span></div>
+                        <div class="map-controls" aria-label="Map controls">
+                            <button id="map-zoom-in" type="button" aria-label="Zoom in">+</button>
+                            <button id="map-zoom-out" type="button" aria-label="Zoom out">−</button>
+                            <button id="map-reset" type="button" aria-label="Reset map view">◎</button>
+                        </div>
                     </div>
-                    <p class="map-caption">Map and markers are illustrative placeholders for the future archive experience.</p>
+                    <p id="map-caption" class="map-caption">Country shading shows matching archive records. Select a country to explore its records.</p>
                 </section>
 
                 <section class="results-panel panel" aria-labelledby="results-heading">
@@ -161,86 +135,12 @@
                 </section>
             </div>
 
-            <aside class="country-panel panel" aria-labelledby="country-heading">
-                <div class="country-heading">
-                    <div class="country-identity">
-                        <svg class="flag" viewBox="0 0 36 24" role="img" aria-label="Flag of Rwanda">
-                            <rect width="36" height="12" fill="#56b5dc" />
-                            <rect y="12" width="36" height="6" fill="#f3d54e" />
-                            <rect y="18" width="36" height="6" fill="#55a76b" />
-                            <circle cx="29" cy="6" r="2.1" fill="#f5d646" />
-                            <path d="m29 2.4.7 2.4 2.4-.7-1.7 1.8 1.7 1.8-2.4-.7-.7 2.4-.7-2.4-2.4.7 1.7-1.8-1.7-1.8 2.4.7Z" fill="#f5d646" />
-                        </svg>
-                        <div>
-                            <p class="eyebrow">Example country view</p>
-                            <h2 id="country-heading">Rwanda</h2>
-                        </div>
-                    </div>
-                    <div class="country-total"><span>Illustrative records</span><strong>482</strong></div>
-                </div>
-
-                <div class="country-stats">
-                    <div><span>Reports</span><strong>3</strong></div>
-                    <div><span>Record types</span><strong>4</strong></div>
-                    <div><span>Severity</span><strong class="severity-high">High</strong></div>
-                </div>
-
-                <section class="breakdown-section" aria-labelledby="breakdown-heading">
-                    <h3 id="breakdown-heading">Record breakdown</h3>
-                    <div class="breakdown-bar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-                    <ul class="breakdown-list">
-                        <li><span><i class="breakdown-dot dot-one"></i>Reports</span><strong>34%</strong></li>
-                        <li><span><i class="breakdown-dot dot-two"></i>Testimony</span><strong>28%</strong></li>
-                        <li><span><i class="breakdown-dot dot-three"></i>Recommendations</span><strong>22%</strong></li>
-                        <li><span><i class="breakdown-dot dot-four"></i>Other</span><strong>16%</strong></li>
-                    </ul>
-                </section>
-
-                <section class="insights-section" aria-labelledby="insights-heading">
-                    <h3 id="insights-heading">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4m-2-19a7 7 0 0 0-4.5 12.36c.83.68 1.5 1.57 1.5 2.64h6c0-1.07.67-1.96 1.5-2.64A7 7 0 0 0 12 2Z" /></svg>
-                        Key insights
-                    </h3>
-                    <ul>
-                        <li>Illustrative sample of public commission materials.</li>
-                        <li>Browse reports, testimony, and recommendations.</li>
-                        <li>Archive coverage varies by country and source.</li>
-                    </ul>
-                </section>
-
-                <section class="reports-section" aria-labelledby="reports-heading">
-                    <div class="reports-heading">
-                        <h3 id="reports-heading">Available reports <span>(3)</span></h3>
-                        <span class="view-all">View all <span aria-hidden="true">→</span></span>
-                    </div>
-                    <article class="report-card">
-                        <span class="report-file" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z" /><path d="M14 3.75v4h4M9 12h6m-6 3h6" /></svg>
-                        </span>
-                        <span class="report-copy"><strong>Commission report — Vol. 1</strong><small>1999 · Illustrative entry</small></span>
-                        <span class="row-arrow" aria-hidden="true">›</span>
-                    </article>
-                    <article class="report-card">
-                        <span class="report-file" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z" /><path d="M14 3.75v4h4M9 12h6m-6 3h6" /></svg>
-                        </span>
-                        <span class="report-copy"><strong>Commission report — Vol. 2</strong><small>2001 · Illustrative entry</small></span>
-                        <span class="row-arrow" aria-hidden="true">›</span>
-                    </article>
-                    <article class="report-card">
-                        <span class="report-file" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z" /><path d="M14 3.75v4h4M9 12h6m-6 3h6" /></svg>
-                        </span>
-                        <span class="report-copy"><strong>Commission report — Vol. 3</strong><small>2004 · Illustrative entry</small></span>
-                        <span class="row-arrow" aria-hidden="true">›</span>
-                    </article>
-                </section>
-            </aside>
+            <aside id="country-panel" class="country-panel panel" aria-labelledby="country-heading" aria-live="polite"></aside>
         </main>
 
         <footer class="preview-footer">
             <span>TRC Archive</span>
-            <span>Search results connect to the archive; map and country analytics are illustrative.</span>
+            <span>Country boundaries: Natural Earth via world-atlas. Counts reflect matching archive records, not incident locations.</span>
         </footer>
     </div>
     <div id="record-toast" class="record-toast" role="status" aria-live="polite"></div>
@@ -253,16 +153,59 @@
         const countrySearch = document.getElementById('country-search');
         const fromYearInput = document.getElementById('from-year');
         const toYearInput = document.getElementById('to-year');
+        const mapLayer = document.getElementById('map-countries');
+        const countryPanel = document.getElementById('country-panel');
         let records = [];
+        let countryFeatures = [];
+        let mapZoom = 1;
         const selectedCountries = new Set();
         const selectedCategories = new Set();
         const selectedSeverities = new Set();
         let toastTimer;
+        const mapWidth = 800;
+        const mapHeight = 400;
+        const countryAliases = {
+            unitedstatesofamerica: 'unitedstates',
+            usa: 'unitedstates',
+            ivorycoast: 'cotedivoire',
+            bosniaandherz: 'bosniaandherzegovina',
+            demrepcongo: 'congodemocratic',
+            demrepcongothe: 'congodemocratic',
+            wsahara: 'westernsahara',
+            russianfederation: 'russia',
+            republicofkorea: 'southkorea',
+            koreasouth: 'southkorea',
+            democraticpeoplesrepublicofkorea: 'northkorea',
+            koreanorth: 'northkorea',
+            easttimor: 'timorleste',
+            czechrepublic: 'czechia',
+            turkey: 'turkiye',
+            swaziland: 'eswatini',
+            democraticrepublicofthecongo: 'congodemocratic',
+            congodemocratic: 'congodemocratic',
+            congokinshasa: 'congodemocratic',
+            republicofthecongo: 'congorepublic',
+            congobrazzaville: 'congorepublic',
+            congo: 'congorepublic',
+            unitedrepublicoftanzania: 'tanzania',
+            thegambia: 'gambia',
+            palestinianterritory: 'palestine',
+            palestinianterritories: 'palestine',
+            macedonia: 'northmacedonia',
+            republicofmoldova: 'moldova',
+            vaticancity: 'vatican'
+        };
 
         function escapeHtml(value) {
             return String(value).replace(/[&<>"']/g, character => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
             })[character]);
+        }
+
+        function normalizeCountry(value) {
+            const key = String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase().replace(/[^a-z0-9]/g, '');
+            return countryAliases[key] || key;
         }
 
         function showToast(message) {
@@ -330,9 +273,7 @@
             });
         }
 
-        function renderRecords() {
-            const visibleRecords = getVisibleRecords();
-            if (!visibleRecords) return;
+        function renderRecords(visibleRecords) {
             document.getElementById('record-count').textContent = `${visibleRecords.length} of ${records.length}`;
             if (!visibleRecords.length) {
                 recordsContainer.innerHTML = '<p class="records-message">No records match those search filters.</p>';
@@ -354,20 +295,217 @@
             `).join('');
         }
 
+        function projectCoordinate([longitude, latitude]) {
+            return [
+                (longitude + 180) / 360 * mapWidth,
+                (90 - latitude) / 180 * mapHeight
+            ];
+        }
+
+        function ringPath(ring) {
+            const segments = [];
+            let segment = [];
+            let previousLongitude;
+            ring.forEach(coordinate => {
+                if (previousLongitude !== undefined && Math.abs(coordinate[0] - previousLongitude) > 180) {
+                    if (segment.length > 2) segments.push(segment);
+                    segment = [];
+                }
+                segment.push(projectCoordinate(coordinate));
+                previousLongitude = coordinate[0];
+            });
+            if (segment.length > 2) segments.push(segment);
+            return segments.map(points =>
+                `${points.map(([x, y], index) => `${index ? 'L' : 'M'}${x.toFixed(2)},${y.toFixed(2)}`).join('')}Z`
+            ).join('');
+        }
+
+        function geometryPath(geometry) {
+            const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+            return polygons.map(polygon => polygon.map(ringPath).join('')).join('');
+        }
+
+        function interpolateColor(start, end, amount) {
+            const channels = [1, 3, 5].map(index => {
+                const from = parseInt(start.slice(index, index + 2), 16);
+                const to = parseInt(end.slice(index, index + 2), 16);
+                return Math.round(from + (to - from) * amount).toString(16).padStart(2, '0');
+            });
+            return `#${channels.join('')}`;
+        }
+
+        function renderMap(visibleRecords) {
+            if (!countryFeatures.length) return;
+            const counts = optionCountsFor(visibleRecords, 'country');
+            const maximum = Math.max(0, ...Object.values(counts));
+            document.getElementById('map-record-count').textContent =
+                `${visibleRecords.length} matching ${visibleRecords.length === 1 ? 'record' : 'records'}`;
+            document.getElementById('map-maximum').textContent = maximum;
+            mapLayer.innerHTML = countryFeatures.map(feature => {
+                const name = feature.properties.name;
+                const count = Object.entries(counts).reduce((total, [country, amount]) =>
+                    normalizeCountry(country) === normalizeCountry(name) ? total + amount : total, 0);
+                const fill = count
+                    ? interpolateColor('#17647c', '#b9f1e7', Math.sqrt(count / maximum))
+                    : '#1a3038';
+                const isSelected = [...selectedCountries].some(country =>
+                    normalizeCountry(country) === normalizeCountry(name));
+                const isKeyboardTarget = count > 0 || isSelected;
+                return `<path class="country-shape${isSelected ? ' is-selected' : ''}" d="${geometryPath(feature.geometry)}"
+                    fill="${fill}" data-country="${escapeHtml(name)}" tabindex="${isKeyboardTarget ? '0' : '-1'}"
+                    role="button" aria-label="${escapeHtml(name)}: ${count} ${count === 1 ? 'record' : 'records'}"
+                    aria-pressed="${isSelected}"><title>${escapeHtml(name)}: ${count} ${count === 1 ? 'record' : 'records'}</title></path>`;
+            }).join('');
+            applyMapZoom();
+        }
+
+        function optionCountsFor(sourceRecords, field) {
+            return sourceRecords.reduce((counts, record) => {
+                const value = record[field];
+                counts[value] = (counts[value] || 0) + 1;
+                return counts;
+            }, {});
+        }
+
+        function applyMapZoom() {
+            const offsetX = mapWidth * (1 - mapZoom) / 2;
+            const offsetY = mapHeight * (1 - mapZoom) / 2;
+            mapLayer.setAttribute('transform', `translate(${offsetX} ${offsetY}) scale(${mapZoom})`);
+            document.getElementById('map-zoom-in').disabled = mapZoom >= 4;
+            document.getElementById('map-zoom-out').disabled = mapZoom <= 1;
+        }
+
+        function selectedCountryName() {
+            if (selectedCountries.size !== 1) return null;
+            const selected = [...selectedCountries][0];
+            return countryFeatures.find(feature =>
+                normalizeCountry(feature.properties.name) === normalizeCountry(selected)
+            )?.properties.name || selected;
+        }
+
+        function updateCountrySelection(countryName) {
+            const matchingRecord = records.find(record =>
+                normalizeCountry(record.country) === normalizeCountry(countryName));
+            selectedCountries.clear();
+            selectedCountries.add(matchingRecord ? matchingRecord.country : countryName);
+            populateFilters();
+            renderDashboard();
+        }
+
+        function renderCountryPanel(visibleRecords) {
+            const countryName = selectedCountryName();
+            if (!countryName) {
+                countryPanel.innerHTML = `
+                    <div class="country-heading">
+                        <div class="country-identity"><span class="country-symbol" aria-hidden="true">◎</span>
+                            <div><p class="eyebrow">Country view</p><h2 id="country-heading">Select a country</h2></div>
+                        </div>
+                    </div>
+                    <p class="country-prompt">Choose a country on the map or in the country filters to see matching records, record types, and reports.</p>`;
+                return;
+            }
+
+            const countryRecords = visibleRecords.filter(record =>
+                normalizeCountry(record.country) === normalizeCountry(countryName));
+            const categoryCounts = optionCountsFor(countryRecords, 'category');
+            const categories = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]);
+            const severityCounts = optionCountsFor(countryRecords.map(record => ({
+                severity: record.severity || 'Unspecified'
+            })), 'severity');
+            const years = countryRecords.map(record => Number(record.year)).filter(Number.isFinite);
+            const yearRange = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '—';
+            const topSeverity = Object.entries(severityCounts).sort((a, b) => b[1] - a[1])[0];
+            const topSeverityLabel = topSeverity
+                ? `${topSeverity[0]} (${topSeverity[1]})`
+                : 'No records';
+            const colors = ['#32a6c5', '#54c0b9', '#9c91df', '#557a89'];
+            const total = countryRecords.length;
+            const visibleReports = [...countryRecords].sort((a, b) =>
+                Number(b.year) - Number(a.year)).slice(0, 3);
+            const breakdownRows = categories.length ? categories.map(([category, count], index) => `
+                <li><span><i class="breakdown-dot" style="--breakdown-color:${colors[index % colors.length]}"></i>${escapeHtml(category)}</span>
+                    <strong>${Math.round(count / total * 100)}% · ${count}</strong></li>
+            `).join('') : '<li class="breakdown-empty">No matching records for this country.</li>';
+            const recordCards = visibleReports.map(record => `
+                <button class="report-card" type="button" data-country-record-id="${escapeHtml(record.id)}">
+                    <span class="report-file" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z" /><path d="M14 3.75v4h4M9 12h6m-6 3h6" /></svg>
+                    </span>
+                    <span class="report-copy"><strong>${escapeHtml(record.title)}</strong>
+                        <small>${escapeHtml(record.year)} · ${escapeHtml(record.category)}</small></span>
+                    <span class="row-arrow" aria-hidden="true">›</span>
+                </button>
+            `).join('');
+
+            countryPanel.innerHTML = `
+                <div class="country-heading">
+                    <div class="country-identity"><span class="country-symbol" aria-hidden="true">◎</span>
+                        <div><p class="eyebrow">Country view</p><h2 id="country-heading">${escapeHtml(countryName)}</h2></div>
+                    </div>
+                    <div class="country-total"><span>Matching records</span><strong>${total}</strong></div>
+                </div>
+                <div class="country-stats">
+                    <div><span>Record types</span><strong>${categories.length}</strong></div>
+                    <div><span>Years covered</span><strong>${escapeHtml(yearRange)}</strong></div>
+                    <div><span>Top severity</span><strong class="severity-high">${escapeHtml(topSeverityLabel)}</strong></div>
+                </div>
+                <section class="breakdown-section" aria-labelledby="breakdown-heading">
+                    <h3 id="breakdown-heading">Record breakdown</h3>
+                    <div class="breakdown-bar" aria-hidden="true">${categories.map(([category, count], index) =>
+                        `<span title="${escapeHtml(category)}: ${count}" style="flex:${count};background:${colors[index % colors.length]}"></span>`
+                    ).join('')}</div>
+                    <ul class="breakdown-list">${breakdownRows}</ul>
+                </section>
+                <section class="insights-section" aria-labelledby="insights-heading">
+                    <h3 id="insights-heading">Country insights</h3>
+                    <ul>
+                        <li>${total ? `${total} matching ${total === 1 ? 'record' : 'records'} in the current archive view.` : 'No records match the current filters for this country.'}</li>
+                        <li>${categories.length ? `Most common record type: ${escapeHtml(categories[0][0])}.` : 'No record types are available.'}</li>
+                        <li>${years.length ? `Records span ${escapeHtml(yearRange)}.` : 'No publication years are available.'}</li>
+                    </ul>
+                </section>
+                <section class="reports-section" aria-labelledby="reports-heading">
+                    <div class="reports-heading">
+                        <h3 id="reports-heading">Matching records <span>(${total})</span></h3>
+                        ${total ? '<button class="view-all" type="button" data-view-country>View all <span aria-hidden="true">→</span></button>' : ''}
+                    </div>
+                    ${recordCards || '<p class="country-prompt">No records match the current filters.</p>'}
+                </section>`;
+        }
+
+        function renderDashboard() {
+            const visibleRecords = getVisibleRecords();
+            if (!visibleRecords) return;
+            renderRecords(visibleRecords);
+            renderMap(visibleRecords);
+            renderCountryPanel(visibleRecords);
+        }
+
         async function loadRecords() {
             const response = await fetch('/api/records');
             if (!response.ok) throw new Error(await responseError(response));
             records = await response.json();
             populateFilters();
-            renderRecords();
+            renderDashboard();
+        }
+
+        async function loadMap() {
+            const response = await fetch('/map-data/countries.geojson');
+            if (!response.ok) throw new Error(await responseError(response));
+            const collection = await response.json();
+            if (!Array.isArray(collection.features)) throw new Error('Country boundary data is invalid.');
+            countryFeatures = collection.features.filter(feature =>
+                feature.properties?.name && feature.geometry?.coordinates);
+            if (!countryFeatures.length) throw new Error('No country boundaries were found.');
+            renderMap(records);
         }
 
         document.getElementById('search-form').addEventListener('submit', event => {
             event.preventDefault();
-            renderRecords();
+            renderDashboard();
         });
 
-        document.getElementById('apply-filters').addEventListener('click', renderRecords);
+        document.getElementById('apply-filters').addEventListener('click', renderDashboard);
         document.getElementById('reset-filters').addEventListener('click', () => {
             searchInput.value = '';
             countrySearch.value = '';
@@ -377,7 +515,7 @@
             selectedCategories.clear();
             selectedSeverities.clear();
             populateFilters();
-            renderRecords();
+            renderDashboard();
         });
 
         countrySearch.addEventListener('input', populateFilters);
@@ -391,7 +529,52 @@
                 if (!checkbox) return;
                 if (checkbox.checked) selected.add(checkbox.value);
                 else selected.delete(checkbox.value);
+                if (selected === selectedCountries) renderDashboard();
             });
+        });
+
+        mapLayer.addEventListener('click', event => {
+            const country = event.target.closest('.country-shape')?.dataset.country;
+            if (country) updateCountrySelection(country);
+        });
+        mapLayer.addEventListener('keydown', event => {
+            if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.country-shape')) {
+                event.preventDefault();
+                updateCountrySelection(event.target.dataset.country);
+            }
+        });
+        document.getElementById('map-zoom-in').addEventListener('click', () => {
+            mapZoom = Math.min(4, mapZoom + 0.5);
+            applyMapZoom();
+        });
+        document.getElementById('map-zoom-out').addEventListener('click', () => {
+            mapZoom = Math.max(1, mapZoom - 0.5);
+            applyMapZoom();
+        });
+        document.getElementById('map-reset').addEventListener('click', () => {
+            mapZoom = 1;
+            applyMapZoom();
+        });
+
+        countryPanel.addEventListener('click', event => {
+            if (event.target.closest('[data-view-country]')) {
+                document.getElementById('results-heading').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            const report = event.target.closest('[data-country-record-id]');
+            if (!report) return;
+            const record = records.find(item => String(item.id) === report.dataset.countryRecordId);
+            if (!record) return;
+            selectedCountries.clear();
+            selectedCountries.add(record.country);
+            selectedCategories.clear();
+            selectedSeverities.clear();
+            searchInput.value = record.title;
+            fromYearInput.value = '';
+            toYearInput.value = '';
+            populateFilters();
+            renderDashboard();
+            recordsContainer.querySelector('.record-row')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
 
         document.getElementById('download-results').addEventListener('click', () => {
@@ -414,6 +597,14 @@
             link.download = 'columbiatrc-records.csv';
             link.click();
             URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('map-caption').textContent =
+            'Country shading shows matching archive records. Select a country to explore its records.';
+        loadMap().catch(error => {
+            document.getElementById('map-caption').textContent =
+                'The country map could not be loaded. Please try again later.';
+            showToast(error.message || 'Could not load country boundaries.');
         });
 
         loadRecords().catch(error => {

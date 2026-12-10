@@ -55,6 +55,7 @@ if (auth0Configured) {
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'css')));
+app.use('/map-data', express.static(path.join(__dirname, 'data')));
 
 const upload = multer({
   storage: multer.memoryStorage(),
