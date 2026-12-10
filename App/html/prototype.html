@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#091c24">
-    <meta name="description" content="A visual preview of the TRC Archive global records experience.">
+    <meta name="description" content="Search the ColumbiaTRC Archive by keyword, country, record type, severity, and year.">
     <title>TRC Archive | Global record finder</title>
     <link rel="stylesheet" href="/prototype.css">
 </head>
 <body>
     <header class="site-header">
-        <a class="brand" href="/prototype" aria-label="TRC Archive preview home">
+        <a class="brand" href="/" aria-label="TRC Archive home">
             <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
                 <circle cx="20" cy="20" r="16" />
                 <ellipse cx="20" cy="20" rx="7" ry="16" />
@@ -23,61 +23,28 @@
         </a>
 
         <nav class="primary-nav" aria-label="Primary navigation">
-            <a href="/prototype" aria-current="page">Home</a>
-            <span>Map</span>
-            <span>Search</span>
-            <span>Reports</span>
-            <span>About</span>
+            <a href="/" aria-current="page">Home</a>
+            <a href="#results-heading">Search</a>
         </nav>
 
-        <div class="header-actions" aria-label="Preview controls">
-            <button type="button" disabled aria-label="Appearance settings unavailable in preview">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2m0 16v2m10-10h-2M4 12H2m17.07-7.07-1.42 1.42M6.35 17.65l-1.42 1.42m14.14 0-1.42-1.42M6.35 6.35 4.93 4.93" />
-                </svg>
-            </button>
-            <button type="button" disabled aria-label="Account unavailable in preview">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="8" r="3.5" />
-                    <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
-                </svg>
-            </button>
-        </div>
+        <a class="admin-link" href="/admin">Admin</a>
     </header>
 
     <div class="page-shell">
-        <section class="search-bar" role="search" aria-label="Archive search preview">
+        <form id="search-form" class="search-bar" role="search" aria-label="Search archive records">
             <label class="search-input-wrap">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="10.8" cy="10.8" r="6.8" />
                     <path d="m16 16 5 5" />
                 </svg>
-                <input type="search" aria-label="Search the archive" placeholder="Search countries, topics, reports..." readonly>
+                <input id="search-input" type="search" aria-label="Search the archive" placeholder="Search countries, topics, reports...">
             </label>
-            <label class="select-wrap">
-                <span class="sr-only">Country</span>
-                <select disabled>
-                    <option>All countries</option>
-                </select>
-            </label>
-            <label class="select-wrap">
-                <span class="sr-only">Record type</span>
-                <select disabled>
-                    <option>All record types</option>
-                </select>
-            </label>
-            <label class="select-wrap">
-                <span class="sr-only">Severity</span>
-                <select disabled>
-                    <option>All severity levels</option>
-                </select>
-            </label>
-            <button class="button button-primary search-submit" type="button" disabled>
+            <button class="button button-primary search-submit" type="submit">
                 Search
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
             </button>
-        </section>
+            <button id="download-results" class="button button-secondary download-button" type="button">Download CSV</button>
+        </form>
 
         <main class="dashboard-grid">
             <aside class="filter-panel panel" aria-labelledby="filters-heading">
@@ -86,58 +53,41 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1V19l-3.6-1.8v-5.1L4 5Z" /></svg>
                         Filters
                     </h2>
-                    <span class="quiet-action">Reset</span>
+                    <button id="reset-filters" class="quiet-action" type="button">Reset</button>
                 </div>
 
                 <fieldset class="filter-group">
-                    <legend>Country <span class="filter-count">36</span></legend>
+                    <legend>Country <span id="country-count" class="filter-count">0</span></legend>
                     <label class="mini-search">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
-                        <input type="search" placeholder="Find a country..." readonly aria-label="Find a country">
+                        <input id="country-search" type="search" placeholder="Find a country..." aria-label="Find a country">
                     </label>
-                    <ul class="check-list">
-                        <li><label><input type="checkbox" checked disabled><span>All countries</span><small>36</small></label></li>
-                        <li><label><input type="checkbox" disabled><span>Rwanda</span><small>482</small></label></li>
-                        <li><label><input type="checkbox" disabled><span>South Africa</span><small>412</small></label></li>
-                        <li><label><input type="checkbox" disabled><span>Guatemala</span><small>286</small></label></li>
-                        <li><label><input type="checkbox" disabled><span>Argentina</span><small>265</small></label></li>
-                        <li><label><input type="checkbox" disabled><span>Chile</span><small>198</small></label></li>
-                    </ul>
-                    <span class="more-link">＋ Show more</span>
+                    <ul id="country-options" class="check-list"></ul>
                 </fieldset>
 
                 <fieldset class="filter-group">
                     <legend>Record type</legend>
-                    <ul class="check-list">
-                        <li><label><input type="checkbox" disabled><span>Reports</span><small>1,842</small></label></li>
-                        <li><label><input type="checkbox" disabled><span>Testimony</span><small>1,203</small></label></li>
-                        <li><label><input type="checkbox" disabled><span>Recommendations</span><small>982</small></label></li>
-                        <li><label><input type="checkbox" disabled><span>Other</span><small>421</small></label></li>
-                    </ul>
+                    <ul id="category-options" class="check-list"></ul>
                 </fieldset>
 
                 <fieldset class="filter-group">
                     <legend>Severity</legend>
-                    <ul class="check-list">
-                        <li><label><input type="checkbox" disabled><span><i class="severity-dot high"></i>High</span><small>1,206</small></label></li>
-                        <li><label><input type="checkbox" disabled><span><i class="severity-dot medium"></i>Medium</span><small>1,874</small></label></li>
-                        <li><label><input type="checkbox" disabled><span><i class="severity-dot low"></i>Low</span><small>923</small></label></li>
-                    </ul>
+                    <ul id="severity-options" class="check-list"></ul>
                 </fieldset>
 
                 <fieldset class="filter-group date-group">
-                    <legend>Date range</legend>
+                    <legend>Year range</legend>
                     <div class="date-fields">
-                        <label><span class="sr-only">From date</span><input type="text" value="From" readonly></label>
-                        <label><span class="sr-only">To date</span><input type="text" value="To" readonly></label>
+                        <label><span class="sr-only">From year</span><input id="from-year" type="number" min="1900" max="2100" placeholder="From year"></label>
+                        <label><span class="sr-only">To year</span><input id="to-year" type="number" min="1900" max="2100" placeholder="To year"></label>
                     </div>
                 </fieldset>
 
-                <button class="button button-secondary apply-button" type="button" disabled>
+                <button id="apply-filters" class="button button-secondary apply-button" type="button">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.1V19l-3.6-1.8v-5.1L4 5Z" /></svg>
                     Apply filters
                 </button>
-                <p class="filter-note">A global archive of reports and records from truth and reconciliation commissions.</p>
+                <p class="filter-note">Filters use the archive records currently available.</p>
             </aside>
 
             <div class="main-column">
@@ -202,12 +152,7 @@
                     <div class="results-header">
                         <div>
                             <p class="eyebrow">From the collection</p>
-                            <h2 id="results-heading">Featured records <span id="record-count">Loading...</span></h2>
-                        </div>
-                        <div class="preview-record-controls">
-                            <span id="record-access-status" class="record-access-status">Checking access...</span>
-                            <a id="record-login" class="record-login" href="/login" hidden>Sign in</a>
-                            <button id="add-record" class="button button-primary add-record-button" type="button" hidden>Add record</button>
+                            <h2 id="results-heading">Archive records <span id="record-count">Loading...</span></h2>
                         </div>
                     </div>
                     <div id="featured-records" class="featured-records" aria-live="polite">
@@ -294,38 +239,24 @@
         </main>
 
         <footer class="preview-footer">
-            <span>TRC Archive interface preview</span>
-            <span>Featured records connect to the archive; search controls, map, and country analytics remain illustrative.</span>
+            <span>TRC Archive</span>
+            <span>Search results connect to the archive; map and country analytics are illustrative.</span>
         </footer>
     </div>
-    <dialog id="record-dialog" class="record-dialog" aria-labelledby="record-dialog-title">
-        <form id="record-form" class="record-form">
-            <h2 id="record-dialog-title">Add archive record</h2>
-            <label>Title<input name="title" required maxlength="200"></label>
-            <label>Country<input name="country" required maxlength="120"></label>
-            <label>Record type
-                <select name="category" required>
-                    <option value="Testimony">Testimony</option>
-                    <option value="Report">Report</option>
-                    <option value="Policy">Policy</option>
-                    <option value="Reparations">Reparations</option>
-                </select>
-            </label>
-            <label>Year<input name="year" type="number" min="1900" max="2100" required></label>
-            <div class="record-form-actions">
-                <button id="cancel-record" class="button button-secondary" type="button">Cancel</button>
-                <button id="save-record" class="button button-primary" type="submit">Add record</button>
-            </div>
-        </form>
-    </dialog>
     <div id="record-toast" class="record-toast" role="status" aria-live="polite"></div>
     <script>
         const recordsContainer = document.getElementById('featured-records');
-        const recordDialog = document.getElementById('record-dialog');
-        const recordForm = document.getElementById('record-form');
+        const countryOptions = document.getElementById('country-options');
+        const categoryOptions = document.getElementById('category-options');
+        const severityOptions = document.getElementById('severity-options');
+        const searchInput = document.getElementById('search-input');
+        const countrySearch = document.getElementById('country-search');
+        const fromYearInput = document.getElementById('from-year');
+        const toYearInput = document.getElementById('to-year');
         let records = [];
-        let editingId = null;
-        let canManageRecords = false;
+        const selectedCountries = new Set();
+        const selectedCategories = new Set();
+        const selectedSeverities = new Set();
         let toastTimer;
 
         function escapeHtml(value) {
@@ -347,27 +278,78 @@
             return result?.error || `Request failed (${response.status}).`;
         }
 
+        function optionCounts(field) {
+            return records.reduce((counts, record) => {
+                counts[record[field]] = (counts[record[field]] || 0) + 1;
+                return counts;
+            }, {});
+        }
+
+        function renderOptions(container, values, selected, counts, query = '') {
+            const filtered = values.filter(value => value.toLowerCase().includes(query.toLowerCase()));
+            container.innerHTML = filtered.length ? filtered.map(value => `
+                <li><label>
+                    <input type="checkbox" value="${escapeHtml(value)}" ${selected.has(value) ? 'checked' : ''}>
+                    <span>${escapeHtml(value)}</span><small>${counts[value] || 0}</small>
+                </label></li>
+            `).join('') : '<li class="filter-empty">No matches</li>';
+        }
+
+        function populateFilters() {
+            const countries = [...new Set(records.map(record => record.country))].sort();
+            const categories = [...new Set(records.map(record => record.category))].sort();
+            const severities = ['High', 'Medium', 'Low', 'Unspecified'];
+            document.getElementById('country-count').textContent = countries.length;
+            renderOptions(countryOptions, countries, selectedCountries, optionCounts('country'), countrySearch.value.trim());
+            renderOptions(categoryOptions, categories, selectedCategories, optionCounts('category'));
+            renderOptions(severityOptions, severities, selectedSeverities, optionCounts('severity'));
+        }
+
+        function getVisibleRecords() {
+            const query = searchInput.value.trim().toLowerCase();
+            const fromYear = fromYearInput.value ? Number(fromYearInput.value) : null;
+            const toYear = toYearInput.value ? Number(toYearInput.value) : null;
+            if ([fromYear, toYear].some(year => year !== null &&
+                (!Number.isInteger(year) || year < 1900 || year > 2100))) {
+                showToast('Enter years from 1900 to 2100.');
+                return null;
+            }
+            if (fromYear !== null && toYear !== null && fromYear > toYear) {
+                showToast('The starting year must be no later than the ending year.');
+                return null;
+            }
+
+            return records.filter(record => {
+                const searchable = `${record.title} ${record.country} ${record.category}`.toLowerCase();
+                return (!query || searchable.includes(query)) &&
+                    (!selectedCountries.size || selectedCountries.has(record.country)) &&
+                    (!selectedCategories.size || selectedCategories.has(record.category)) &&
+                    (!selectedSeverities.size || selectedSeverities.has(record.severity || 'Unspecified')) &&
+                    (fromYear === null || Number(record.year) >= fromYear) &&
+                    (toYear === null || Number(record.year) <= toYear);
+            });
+        }
+
         function renderRecords() {
-            document.getElementById('record-count').textContent = records.length;
-            if (!records.length) {
-                recordsContainer.innerHTML = '<p class="records-message">No archive records yet. Add one to get started.</p>';
+            const visibleRecords = getVisibleRecords();
+            if (!visibleRecords) return;
+            document.getElementById('record-count').textContent = `${visibleRecords.length} of ${records.length}`;
+            if (!visibleRecords.length) {
+                recordsContainer.innerHTML = '<p class="records-message">No records match those search filters.</p>';
                 return;
             }
 
-            recordsContainer.innerHTML = records.map(record => `
+            recordsContainer.innerHTML = visibleRecords.map(record => `
                 <article class="record-row">
                     <div class="record-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z" /><path d="M14 3.75v4h4M9 12h6m-6 3h6" /></svg>
                     </div>
                     <div class="record-copy">
                         <div class="record-title-line"><h3>${escapeHtml(record.title)}</h3><span class="tag">${escapeHtml(record.category)}</span></div>
-                        <p>${escapeHtml(record.category)} archive record</p>
+                        <p>${escapeHtml(record.category)} archive record · ${escapeHtml(record.severity || 'Unspecified')} severity</p>
                         <div class="record-meta"><span>${escapeHtml(record.country)}</span><span>${escapeHtml(record.year)}</span></div>
                     </div>
-                    ${canManageRecords ? `<div class="record-actions">
-                        <button class="record-action" type="button" data-edit="${Number(record.id)}" aria-label="Edit ${escapeHtml(record.title)}">Edit</button>
-                        <button class="record-action danger" type="button" data-delete="${Number(record.id)}" aria-label="Delete ${escapeHtml(record.title)}">Delete</button>
-                    </div>` : '<span class="row-arrow" aria-hidden="true">›</span>'}
+                    <span class="row-arrow" aria-hidden="true">›</span>
                 </article>
             `).join('');
         }
@@ -376,100 +358,68 @@
             const response = await fetch('/api/records');
             if (!response.ok) throw new Error(await responseError(response));
             records = await response.json();
+            populateFilters();
             renderRecords();
         }
 
-        async function loadAuthStatus() {
-            const response = await fetch('/api/auth/status');
-            if (!response.ok) throw new Error(await responseError(response));
-            const status = await response.json();
-            canManageRecords = !status.configured || status.signedIn;
-            document.getElementById('record-access-status').textContent = status.configured
-                ? status.signedIn ? `Signed in${status.name ? `: ${status.name}` : ''}` : 'Sign in to manage records'
-                : 'Demo access';
-            document.getElementById('record-login').hidden = !status.configured || status.signedIn;
-            document.getElementById('add-record').hidden = !canManageRecords;
-            renderRecords();
-        }
-
-        function openRecordDialog(record = null) {
-            editingId = record ? Number(record.id) : null;
-            recordForm.reset();
-            document.getElementById('record-dialog-title').textContent = editingId ? 'Edit archive record' : 'Add archive record';
-            document.getElementById('save-record').textContent = editingId ? 'Save changes' : 'Add record';
-            if (record) {
-                recordForm.elements.title.value = record.title;
-                recordForm.elements.country.value = record.country;
-                recordForm.elements.category.value = record.category;
-                recordForm.elements.year.value = record.year;
-            }
-            recordDialog.showModal();
-            recordForm.elements.title.focus();
-        }
-
-        document.getElementById('add-record').addEventListener('click', () => openRecordDialog());
-        document.getElementById('cancel-record').addEventListener('click', () => recordDialog.close());
-
-        recordForm.addEventListener('submit', async event => {
+        document.getElementById('search-form').addEventListener('submit', event => {
             event.preventDefault();
-            const record = {
-                title: recordForm.elements.title.value.trim(),
-                country: recordForm.elements.country.value.trim(),
-                category: recordForm.elements.category.value,
-                year: Number(recordForm.elements.year.value)
-            };
-            const saveButton = document.getElementById('save-record');
-            saveButton.disabled = true;
-            const recordId = editingId;
-            try {
-                const response = await fetch(recordId ? `/api/records/${recordId}` : '/api/records', {
-                    method: recordId ? 'PUT' : 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(record)
-                });
-                if (!response.ok) throw new Error(await responseError(response));
-                const savedRecord = await response.json();
-                records = recordId
-                    ? records.map(item => Number(item.id) === recordId ? savedRecord : item)
-                    : [...records, savedRecord];
-                editingId = null;
-                renderRecords();
-                recordDialog.close();
-                showToast(recordId ? 'Archive record updated.' : 'Archive record added.');
-            } catch (error) {
-                showToast(error.message || 'Could not save the archive record.');
-            } finally {
-                saveButton.disabled = false;
-            }
+            renderRecords();
         });
 
-        recordsContainer.addEventListener('click', async event => {
-            const editButton = event.target.closest('[data-edit]');
-            if (editButton) {
-                const record = records.find(item => Number(item.id) === Number(editButton.dataset.edit));
-                if (record) openRecordDialog(record);
+        document.getElementById('apply-filters').addEventListener('click', renderRecords);
+        document.getElementById('reset-filters').addEventListener('click', () => {
+            searchInput.value = '';
+            countrySearch.value = '';
+            fromYearInput.value = '';
+            toYearInput.value = '';
+            selectedCountries.clear();
+            selectedCategories.clear();
+            selectedSeverities.clear();
+            populateFilters();
+            renderRecords();
+        });
+
+        countrySearch.addEventListener('input', populateFilters);
+        [
+            [countryOptions, selectedCountries],
+            [categoryOptions, selectedCategories],
+            [severityOptions, selectedSeverities]
+        ].forEach(([container, selected]) => {
+            container.addEventListener('change', event => {
+                const checkbox = event.target.closest('input[type="checkbox"]');
+                if (!checkbox) return;
+                if (checkbox.checked) selected.add(checkbox.value);
+                else selected.delete(checkbox.value);
+            });
+        });
+
+        document.getElementById('download-results').addEventListener('click', () => {
+            const visibleRecords = getVisibleRecords();
+            if (!visibleRecords) return;
+            if (!visibleRecords.length) {
+                showToast('No matching records to download.');
                 return;
             }
-
-            const deleteButton = event.target.closest('[data-delete]');
-            if (!deleteButton) return;
-            const id = Number(deleteButton.dataset.delete);
-            if (!window.confirm('Delete this archive record?')) return;
-            try {
-                const response = await fetch(`/api/records/${id}`, {method: 'DELETE'});
-                if (!response.ok) throw new Error(await responseError(response));
-                records = records.filter(record => Number(record.id) !== id);
-                renderRecords();
-                showToast('Archive record deleted.');
-            } catch (error) {
-                showToast(error.message || 'Could not delete the archive record.');
-            }
+            const header = ['Title', 'Country', 'Category', 'Severity', 'Year'];
+            const rows = visibleRecords.map(record => [
+                record.title, record.country, record.category, record.severity || 'Unspecified', record.year
+            ]);
+            const csv = [header, ...rows]
+                .map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(','))
+                .join('\n');
+            const url = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'columbiatrc-records.csv';
+            link.click();
+            URL.revokeObjectURL(url);
         });
 
-        Promise.all([loadAuthStatus(), loadRecords()]).catch(error => {
+        loadRecords().catch(error => {
             document.getElementById('record-count').textContent = '—';
             recordsContainer.innerHTML = '<p class="records-message">Archive records could not be loaded. Please try again later.</p>';
-            showToast(error.message || 'Could not load the archive preview.');
+            showToast(error.message || 'Could not load archive records.');
         });
     </script>
 </body>

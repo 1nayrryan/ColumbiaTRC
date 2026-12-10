@@ -19,17 +19,18 @@ const auth0Configured = Boolean(
   process.env.AUTH0_CLIENT_SECRET &&
   process.env.AUTH0_ISSUER_BASE_URL
 );
+const severityLevels = ['High', 'Medium', 'Low', 'Unspecified'];
 
 const seedRecords = [
-  { title: 'South African Truth Commission Report', country: 'South Africa', category: 'Report', year: 1998 },
-  { title: 'Guatemala Memory of Silence', country: 'Guatemala', category: 'Report', year: 1999 },
-  { title: 'Peruvian Oral Testimony Collection', country: 'Peru', category: 'Testimony', year: 2003 },
-  { title: 'Liberia Reparations Policy', country: 'Liberia', category: 'Reparations', year: 2009 },
-  { title: 'Canadian Residential Schools Findings', country: 'Canada', category: 'Report', year: 2015 },
-  { title: 'Chile National Truth Policy', country: 'Chile', category: 'Policy', year: 1991 },
-  { title: 'Demo: Community testimony archive', country: 'Nepal', category: 'Testimony', year: 2008 },
-  { title: 'Demo: Public findings collection', country: 'Timor-Leste', category: 'Report', year: 2005 },
-  { title: 'Demo: Reparations policy review', country: 'Bosnia and Herzegovina', category: 'Reparations', year: 2012 }
+  { title: 'South African Truth Commission Report', country: 'South Africa', category: 'Report', year: 1998, severity: 'Unspecified' },
+  { title: 'Guatemala Memory of Silence', country: 'Guatemala', category: 'Report', year: 1999, severity: 'Unspecified' },
+  { title: 'Peruvian Oral Testimony Collection', country: 'Peru', category: 'Testimony', year: 2003, severity: 'Unspecified' },
+  { title: 'Liberia Reparations Policy', country: 'Liberia', category: 'Reparations', year: 2009, severity: 'Unspecified' },
+  { title: 'Canadian Residential Schools Findings', country: 'Canada', category: 'Report', year: 2015, severity: 'Unspecified' },
+  { title: 'Chile National Truth Policy', country: 'Chile', category: 'Policy', year: 1991, severity: 'Unspecified' },
+  { title: 'Demo: Community testimony archive', country: 'Nepal', category: 'Testimony', year: 2008, severity: 'Unspecified' },
+  { title: 'Demo: Public findings collection', country: 'Timor-Leste', category: 'Report', year: 2005, severity: 'Unspecified' },
+  { title: 'Demo: Reparations policy review', country: 'Bosnia and Herzegovina', category: 'Reparations', year: 2012, severity: 'Unspecified' }
 ];
 
 const pool = databaseUrl ? new Pool({ connectionString: databaseUrl }) : null;
@@ -73,16 +74,23 @@ async function initializeDatabase() {
       title TEXT NOT NULL,
       country TEXT NOT NULL,
       category TEXT NOT NULL,
-      year INTEGER NOT NULL CHECK (year BETWEEN 1900 AND 2100)
+      year INTEGER NOT NULL CHECK (year BETWEEN 1900 AND 2100),
+      severity TEXT NOT NULL DEFAULT 'Unspecified'
+        CHECK (severity IN ('High', 'Medium', 'Low', 'Unspecified'))
     )
+  `);
+  await pool.query(`
+    ALTER TABLE trc_records
+    ADD COLUMN IF NOT EXISTS severity TEXT NOT NULL DEFAULT 'Unspecified'
+      CHECK (severity IN ('High', 'Medium', 'Low', 'Unspecified'))
   `);
 
   const { rows } = await pool.query('SELECT COUNT(*)::int AS count FROM trc_records');
   if (rows[0].count === 0) {
     for (const record of seedRecords) {
       await pool.query(
-        'INSERT INTO trc_records (title, country, category, year) VALUES ($1, $2, $3, $4)',
-        [record.title, record.country, record.category, record.year]
+        'INSERT INTO trc_records (title, country, category, year, severity) VALUES ($1, $2, $3, $4, $5)',
+        [record.title, record.country, record.category, record.year, record.severity]
       );
     }
   }
@@ -91,7 +99,7 @@ async function initializeDatabase() {
 async function getRecords() {
   if (!pool) return memoryRecords;
   const { rows } = await pool.query(
-    'SELECT id, title, country, category, year FROM trc_records ORDER BY id'
+    'SELECT id, title, country, category, year, severity FROM trc_records ORDER BY id'
   );
   return rows;
 }
@@ -104,10 +112,10 @@ async function addRecord(record) {
   }
 
   const { rows } = await pool.query(
-    `INSERT INTO trc_records (title, country, category, year)
-     VALUES ($1, $2, $3, $4)
-     RETURNING id, title, country, category, year`,
-    [record.title, record.country, record.category, record.year]
+    `INSERT INTO trc_records (title, country, category, year, severity)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING id, title, country, category, year, severity`,
+    [record.title, record.country, record.category, record.year, record.severity]
   );
   return rows[0];
 }
@@ -122,10 +130,10 @@ async function updateRecord(id, record) {
 
   const { rows } = await pool.query(
     `UPDATE trc_records
-     SET title = $1, country = $2, category = $3, year = $4
-     WHERE id = $5
-     RETURNING id, title, country, category, year`,
-    [record.title, record.country, record.category, record.year, id]
+     SET title = $1, country = $2, category = $3, year = $4, severity = $5
+     WHERE id = $6
+     RETURNING id, title, country, category, year, severity`,
+    [record.title, record.country, record.category, record.year, record.severity, id]
   );
   return rows[0] || null;
 }
@@ -144,21 +152,23 @@ async function removeRecord(id) {
 function isValidRecord(record) {
   if (!record || typeof record !== 'object') return false;
   const validCategories = ['Testimony', 'Report', 'Policy', 'Reparations'];
+  const validSeverity = record.severity === undefined || severityLevels.includes(record.severity);
   return Boolean(
     typeof record.title === 'string' && record.title.trim() &&
     typeof record.country === 'string' && record.country.trim() &&
     validCategories.includes(record.category) &&
+    validSeverity &&
     Number.isInteger(Number(record.year)) &&
     Number(record.year) >= 1900 && Number(record.year) <= 2100
   );
 }
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'html', 'main.html'));
+  res.sendFile(path.join(__dirname, 'html', 'prototype.html'));
 });
 
-app.get('/prototype', (req, res) => {
-  res.sendFile(path.join(__dirname, 'html', 'prototype.html'));
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, 'html', 'main.html'));
 });
 
 app.get('/status', (req, res) => {
@@ -208,7 +218,8 @@ app.post('/api/records', requireAuthentication, async (req, res, next) => {
       title: req.body.title.trim(),
       country: req.body.country.trim(),
       category: req.body.category,
-      year: Number(req.body.year)
+      year: Number(req.body.year),
+      severity: req.body.severity || 'Unspecified'
     });
     res.status(201).json(record);
   } catch (error) {
@@ -230,7 +241,8 @@ app.put('/api/records/:id', requireAuthentication, async (req, res, next) => {
       title: req.body.title.trim(),
       country: req.body.country.trim(),
       category: req.body.category,
-      year: Number(req.body.year)
+      year: Number(req.body.year),
+      severity: req.body.severity || 'Unspecified'
     });
     if (!record) return res.status(404).json({ error: 'Record not found.' });
     res.json(record);

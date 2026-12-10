@@ -11,7 +11,7 @@ A locally runnable demo archive for records from Truth and Reconciliation Commis
 - **Auth0:** optional sign-in; when configured, record changes require an authenticated session.
 - **Docker:** packages the app for local use and for deployment to Azure Container Apps or Render.
 
-The status cards on the app page show which services are active/configured for the current run. Without a database URL, the app clearly runs with temporary in-memory demo records instead of PostgreSQL.
+Without a database URL, the app runs with temporary in-memory demo records instead of PostgreSQL.
 
 ## Run the full local stack
 
@@ -21,9 +21,9 @@ Install Docker Desktop, then from the repository root run:
 docker compose up --build
 ```
 
-Open http://localhost:3000. Docker Compose starts PostgreSQL and the Express app; the database volume keeps changes when the containers restart. To stop the stack, press `Ctrl+C`, then run `docker compose down` if you want to stop/remove the containers. The named database volume is retained.
+Open http://localhost:3000 for the public archive search. Use http://localhost:3000/admin to add, edit, or delete archive records. Docker Compose starts PostgreSQL and the Express app; the database volume keeps changes when the containers restart. To stop the stack, press `Ctrl+C`, then run `docker compose down` if you want to stop/remove the containers. The named database volume is retained.
 
-Open http://localhost:3000/prototype to view the homepage design preview. Featured records load from the archive and can be added, edited, or deleted there. When Auth0 is configured, sign in before making changes; without Auth0, the local demo permits record changes. Search controls, the map, and country analytics remain illustrative.
+The public page searches live archive records by text, country, record type, severity, and year, and can download filtered results as CSV. The map and country analytics are illustrative. When Auth0 is configured, sign in at `/admin` before making changes; without Auth0, the local demo permits record changes.
 
 To erase the local demo database and its records, run `docker compose down --volumes`.
 
@@ -37,17 +37,15 @@ npm install
 npm start
 ```
 
-Open http://localhost:3000. Records are stored in memory for this mode and reset when the server restarts.
-
-Open http://localhost:3000/prototype to view the homepage design preview and manage the same sample records as the main app.
+Open http://localhost:3000 for public search and http://localhost:3000/admin for record management. Records are stored in memory for this mode and reset when the server restarts.
 
 ## Configure optional services
 
 Copy `App/.env.example` to `App/.env` when running the app directly, then fill in the credentials for services you want to enable. Do not commit `.env` files.
 
-- **Azure Blob Storage:** set `AZURE_STORAGE_CONNECTION_STRING` and, optionally, `AZURE_STORAGE_CONTAINER_NAME`. Then use the document upload control in the Admin tab. Uploads accept PDFs, text files, PNGs, and JPEGs up to 10 MB.
+- **Azure Blob Storage:** set `AZURE_STORAGE_CONNECTION_STRING` and, optionally, `AZURE_STORAGE_CONTAINER_NAME`. Then use the document upload control at `/admin`. Uploads accept PDFs, text files, PNGs, and JPEGs up to 10 MB.
 - **Auth0:** create an Auth0 application and set `AUTH0_SECRET`, `AUTH0_BASE_URL`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, and `AUTH0_ISSUER_BASE_URL`. Add `http://localhost:3000/callback` to the Auth0 Allowed Callback URLs and `http://localhost:3000` to Allowed Logout URLs. The app enables sign-in and requires it for record changes when all values are set.
-- **PostgreSQL outside Docker Compose:** set `DATABASE_URL` to a reachable PostgreSQL connection string. The app creates its demo table and adds the sample records only when the table is empty.
+- **PostgreSQL outside Docker Compose:** set `DATABASE_URL` to a reachable PostgreSQL connection string. The app creates its demo table, adds the sample records only when the table is empty, and adds a severity column to existing tables (existing records default to `Unspecified`).
 
 For Docker Compose, optional Azure and Auth0 values can be supplied through environment variables in the repository-root `.env` file. Never add real cloud credentials to source control.
 

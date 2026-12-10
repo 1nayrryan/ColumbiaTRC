@@ -186,8 +186,10 @@ input, select {
     border: 1px solid var(--line);
     background: white;
 }
-.admin-row div { display: grid; gap: 5px; }
+.admin-row > div:first-child { display: grid; gap: 5px; }
 .admin-row span { color: #61717b; }
+.admin-row-actions { display: flex; flex: 0 0 auto; gap: 8px; }
+.record-form-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .toast {
     position: fixed;
     right: 24px;
@@ -216,4 +218,6 @@ input, select {
     .technology-grid { grid-template-columns: 1fr; }
     .filters { align-items: stretch; }
     .results-heading { align-items: flex-end; }
+    .admin-row { align-items: flex-start; flex-direction: column; }
+    .admin-row-actions { width: 100%; }
 }
