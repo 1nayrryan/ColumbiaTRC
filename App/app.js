@@ -168,6 +168,14 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'html', 'prototype.html'));
 });
 
+app.get('/search', (req, res) => {
+  res.sendFile(path.join(__dirname, 'html', 'search.html'));
+});
+
+app.get('/about', (req, res) => {
+  res.sendFile(path.join(__dirname, 'html', 'about.html'));
+});
+
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'html', 'main.html'));
 });

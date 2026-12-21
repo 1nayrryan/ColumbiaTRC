@@ -21,9 +21,9 @@ Install Docker Desktop, then from the repository root run:
 docker compose up --build
 ```
 
-Open http://localhost:3000 for the public archive search. Use http://localhost:3000/admin to add, edit, or delete archive records. Docker Compose starts PostgreSQL and the Express app; the database volume keeps changes when the containers restart. To stop the stack, press `Ctrl+C`, then run `docker compose down` if you want to stop/remove the containers. The named database volume is retained.
+Open http://localhost:3000 for the archive map, http://localhost:3000/search for database search, and http://localhost:3000/about for project information. Use http://localhost:3000/admin to add, edit, or delete archive records. Docker Compose starts PostgreSQL and the Express app; the database volume keeps changes when the containers restart. To stop the stack, press `Ctrl+C`, then run `docker compose down` if you want to stop/remove the containers. The named database volume is retained.
 
-The public page searches live archive records by text, country, record type, severity, and year, and can download filtered results as CSV. The map and country analytics are illustrative. When Auth0 is configured, sign in at `/admin` before making changes; without Auth0, the local demo permits record changes.
+The search page finds archive records by text, country, record type, severity, and year, and can download filtered results as CSV. The map visualizes the records currently in the archive by country. When Auth0 is configured, sign in at `/admin` before making changes; without Auth0, the local demo permits record changes.
 
 To erase the local demo database and its records, run `docker compose down --volumes`.
 
@@ -37,7 +37,7 @@ npm install
 npm start
 ```
 
-Open http://localhost:3000 for public search and http://localhost:3000/admin for record management. Records are stored in memory for this mode and reset when the server restarts.
+Open http://localhost:3000 for the archive map, http://localhost:3000/search for record search, http://localhost:3000/about for project information, and http://localhost:3000/admin for record management. Records are stored in memory for this mode and reset when the server restarts.
 
 ## Configure optional services
 
